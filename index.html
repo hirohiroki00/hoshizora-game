@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="description" content="星・星座・惑星の名前を楽しく学べる、子ども向けほしぞら探検ゲーム。太陽系の惑星が動く！">
+  <meta name="theme-color" content="#0a0f2e">
+  <title>ほしぞら探検ゲーム 🌟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="starfield" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- ===== ホーム ===== -->
+  <section id="home-screen" class="screen active" aria-label="ホーム">
+    <div class="home-title">
+      <h1>ほしぞら<br>たんけんゲーム</h1>
+      <p class="home-subtitle">🌌 うちゅうのふしぎをしろう！</p>
+    </div>
+
+    <div class="mascot-container">
+      <img src="mascot.png" alt="スターバディくん" id="mascot-img">
+      <div class="mascot-bubble" id="mascot-bubble">うちゅうをたんけんしよう！🚀</div>
+    </div>
+
+    <div class="mode-buttons" role="navigation" aria-label="ゲームモード選択">
+      <button class="mode-btn btn-explore" id="btn-explore">
+        <span class="mode-btn-icon" aria-hidden="true">🪐</span>
+        <span class="mode-btn-text">
+          <span class="mode-btn-title">ほしぞらたんけん</span>
+          <span class="mode-btn-desc">ほしや惑星をはっけんしよう！</span>
+        </span>
+      </button>
+      <button class="mode-btn btn-solar" id="btn-solar">
+        <span class="mode-btn-icon" aria-hidden="true">☀️</span>
+        <span class="mode-btn-text">
+          <span class="mode-btn-title">たいようけいマップ</span>
+          <span class="mode-btn-desc">惑星が動く！地球からの距離もわかるよ！</span>
+        </span>
+      </button>
+      <button class="mode-btn btn-quiz" id="btn-quiz">
+        <span class="mode-btn-icon" aria-hidden="true">⭐</span>
+        <span class="mode-btn-text">
+          <span class="mode-btn-title">なまえあてゲーム</span>
+          <span class="mode-btn-desc">クイズにちゃれんじしよう！</span>
+        </span>
+      </button>
+      <button class="mode-btn btn-constellation" id="btn-constellation">
+        <span class="mode-btn-icon" aria-hidden="true">🔭</span>
+        <span class="mode-btn-text">
+          <span class="mode-btn-title">せいざをつなごう</span>
+          <span class="mode-btn-desc">ほしをタップして星の情報もみよう！</span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== 探索スクリーン ===== -->
+  <section id="explore-screen" class="screen" aria-label="ほしぞらたんけん">
+    <header class="game-header">
+      <button class="back-btn" aria-label="ホームに戻る">← もどる</button>
+      <h2>ほしぞらたんけん 🪐</h2>
+      <div style="width:80px"></div>
+    </header>
+    <nav class="category-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="planets" role="tab">🪐 惑星</button>
+      <button class="tab-btn" data-tab="stars" role="tab">⭐ おほしさま</button>
+    </nav>
+    <div class="explore-grid" id="explore-grid" role="list"></div>
+  </section>
+
+  <!-- 詳細モーダル -->
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <div class="modal-card">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <span class="modal-emoji" id="modal-emoji" aria-hidden="true">🪐</span>
+      <h2 class="modal-name" id="modal-name">名前</h2>
+      <p class="modal-name-en" id="modal-name-en">Name</p>
+      <p class="modal-desc" id="modal-desc">説明</p>
+      <div class="fact-card">
+        <div class="fact-label">🌟 どんな星？</div>
+        <p class="fact-text" id="modal-fact-text"></p>
+      </div>
+      <div class="fact-card" style="background:hsla(185,80%,40%,.12);border-color:hsla(185,80%,60%,.25)">
+        <div class="fact-label" style="color:var(--star-gold)">💡 おもしろ豆知識</div>
+        <p class="fact-text" id="modal-fun-fact"></p>
+      </div>
+      <button class="read-aloud-btn" id="read-aloud-btn">🔊 よみあげる</button>
+      <button id="modal-close-btn" style="width:100%;margin-top:.8rem;padding:.7rem;background:transparent;border:1px solid hsla(270,60%,60%,.3);border-radius:.8rem;color:hsla(220,50%,75%,1);font-family:var(--font-main);font-size:.9rem;cursor:pointer;">
+        とじる ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== 太陽系マップ ===== -->
+  <section id="solar-screen" class="screen" aria-label="たいようけいマップ">
+    <header class="game-header">
+      <button class="back-btn" id="solar-back-btn" aria-label="ホームに戻る">← もどる</button>
+      <h2>たいようけいマップ ☀️</h2>
+      <div style="width:80px"></div>
+    </header>
+
+    <div class="solar-canvas-wrap" id="solar-canvas-wrap">
+      <canvas id="solar-canvas" aria-label="太陽系マップ"></canvas>
+    </div>
+
+    <!-- 速度コントロール -->
+    <div class="solar-controls">
+      <span class="speed-label">🐢 おそい</span>
+      <input type="range" class="speed-slider" id="speed-slider" min="0.2" max="60" step="0.2" value="5" aria-label="速度">
+      <span class="speed-label">🐇 はやい</span>
+      <button class="pause-btn" id="pause-btn">⏸ ポーズ</button>
+    </div>
+
+    <!-- 惑星情報パネル（下から出てくる） -->
+    <div class="solar-info-panel" id="solar-info-panel">
+      <div class="solar-info-header">
+        <div class="solar-info-emoji" id="solar-info-emoji">🪐</div>
+        <div>
+          <div class="solar-info-name" id="solar-info-name">惑星名</div>
+          <div class="solar-info-name-en" id="solar-info-name-en">Planet</div>
+        </div>
+      </div>
+      <div class="distance-display">
+        <div class="distance-label">🌍 地球からの距離</div>
+        <div class="distance-value" id="distance-value">—</div>
+        <div class="distance-light" id="distance-light">光が届くまで —</div>
+      </div>
+      <p class="solar-fact" id="solar-fact-text"></p>
+    </div>
+  </section>
+
+  <!-- ===== クイズスクリーン ===== -->
+  <section id="quiz-screen" class="screen" aria-label="なまえあてゲーム">
+    <header class="game-header">
+      <button class="back-btn" aria-label="ホームに戻る">← もどる</button>
+      <h2>なまえあてゲーム ⭐</h2>
+      <div style="width:80px"></div>
+    </header>
+    <div class="quiz-container" style="display:flex">
+      <div class="quiz-progress">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="quiz-progress-fill" style="width:0%"></div>
+        </div>
+        <div class="quiz-score" id="quiz-score-display">⭐ 0</div>
+      </div>
+      <div class="question-card">
+        <div class="question-emoji-large" id="question-emoji">🪐</div>
+        <p class="question-prompt" id="question-prompt">この星のなまえは？</p>
+      </div>
+      <div class="choices-grid" id="choices-grid" role="group" aria-label="選択肢"></div>
+    </div>
+    <div class="quiz-result">
+      <div class="result-emoji" id="result-emoji">🏆</div>
+      <h2 class="result-title" id="result-title">すごい！</h2>
+      <p class="result-score" id="result-score-text">8もん せいかい！</p>
+      <div class="stars-display" id="result-stars"></div>
+      <div style="display:flex;flex-direction:column;gap:.7rem;width:100%;max-width:300px">
+        <button class="result-btn" id="quiz-retry-btn">もう一度チャレンジ！ 🎯</button>
+        <button class="result-btn secondary" id="quiz-home-btn">ホームにもどる 🏠</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 星座スクリーン ===== -->
+  <section id="constellation-screen" class="screen" aria-label="せいざをつなごう">
+    <header class="game-header">
+      <button class="back-btn" id="constellation-back-btn">← もどる</button>
+      <h2 id="constellation-header-title">せいざをつなごう 🔭</h2>
+      <div style="width:80px"></div>
+    </header>
+    <div class="constellation-list" id="constellation-list" style="display:flex;flex-direction:column"></div>
+    <div class="constellation-game" id="constellation-game">
+      <div class="constellation-canvas-wrap" id="constellation-canvas-wrap">
+        <canvas id="constellation-canvas" aria-label="星座キャンバス"></canvas>
+      </div>
+      <div class="constellation-info-panel">
+        <p class="constellation-myth" id="constellation-myth"></p>
+        <div class="constellation-hint">💡 星をタップすると情報が見られるよ！なぞって線をつなごう！</div>
+        <div class="constellation-progress-display" id="constellation-progress">⭐ 0 / 0 本つないだよ！</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- #app -->
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
